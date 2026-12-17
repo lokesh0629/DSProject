@@ -2376,7 +2376,42 @@
     });
   }
 
+  function landingCard(label, name, description, href) {
+    return (
+      '<a class="exp-card card--hover landing-card" href="' + esc(href) + '" data-link>' +
+        '<div class="exp-card__top">' +
+          '<span class="exp-card__num">' + esc(label) + "</span>" +
+          '<h3 class="exp-card__name">' + esc(name) + "</h3>" +
+        "</div>" +
+        '<p class="exp-card__tag">' + esc(description) + "</p>" +
+        '<div class="exp-card__foot"><span class="chip">' + ICON.arrowRight + " Open</span></div>" +
+      "</a>"
+    );
+  }
+
   function renderHome() {
+    return (
+      '<div class="page stack">' +
+        '<section class="landing-hero card card--pad">' +
+          '<p class="eyebrow">Student record &middot; 2026</p>' +
+          "<h1 class=\"sec-title\">Lokesh Narayana</h1>" +
+          '<p class="sec-sub" style="margin-inline:auto">Coursework, experiments and notes, organised by subject.</p>' +
+        "</section>" +
+        '<section>' +
+          '<div class="exp-grid landing-grid">' +
+            landingCard("CC", "Cloud Computing", "Course handout and module notes.", "#/cc") +
+            landingCard("DS", "Data Science Lab", "Experiments, modules, tools and lab records.", "#/ds") +
+            landingCard("EVENT", "Hackathon", "Hackathon record and participation notes.", "#/hackathon") +
+            landingCard("WORK", "Projects", "Project record and showcases.", "#/projects") +
+            landingCard("SKILLS", "Skills", "Technical skills and coursework.", "#/skills") +
+            landingCard("PATH", "Career", "Career goals and preparation notes.", "#/career") +
+          "</div>" +
+        "</section>" +
+      "</div>"
+    );
+  }
+
+  function renderDSHub() {
     const cards = experiments
       .map(function (e, i) {
         return experimentCardHtml(e, "", i);
@@ -2385,6 +2420,7 @@
 
     return (
       '<div class="page stack">' +
+        crumb([{ label: "Home", href: "#/" }, { label: "Subjects" }, { label: "DS" }]) +
 
         '<section class="lab-hero" id="dashboardTop">' +
           '<div class="card univ-card">' +
@@ -2402,7 +2438,7 @@
                 '<button class="search__clear" id="searchClear" type="button" aria-label="Clear search">' + ICON.close + "</button>" +
               "</div>" +
               '<div class="ac" id="searchResults" role="listbox" aria-label="Search suggestions"></div>' +
-              '<p class="search__hint">Press <kbd>/</kbd> to search &middot; <kbd>&uarr;</kbd><kbd>&darr;</kbd> to move &middot; <kbd>Enter</kbd> to open</p>' +
+              '<p class="search__hint">Press <kbd>/</kbd> to search &middot; <kbd>Ctrl</kbd><kbd>K</kbd> for pages &middot; <kbd>&uarr;</kbd><kbd>&darr;</kbd> to move &middot; <kbd>Enter</kbd> to open</p>' +
             "</div>" +
           "</div>" +
           studentCardHtml({compact: true}) +
@@ -2442,6 +2478,62 @@
           '<div class="exp-grid" id="expGrid">' + (cards || emptyStateHtml()) + "</div>" +
         '</section>' +
 
+      "</div>"
+    );
+  }
+
+  function renderCCPage() {
+    const cfg = window.cc || {};
+    const list = Array.isArray(cfg.modules) ? cfg.modules : [];
+    return (
+      '<div class="page stack">' +
+        crumb([{ label: "Home", href: "#/" }, { label: "Subjects" }, { label: "CC" }]) +
+        '<section class="landing-hero card card--pad">' +
+          '<p class="eyebrow">Subjects &middot; CC</p>' +
+          '<h1 class="sec-title">Cloud Computing (CC)</h1>' +
+          '<p class="sec-sub" style="margin-inline:auto">Course handout for Cloud Computing.</p>' +
+          '<div class="meta-row" style="justify-content:center">' +
+            '<span class="chip chip--accent">' + plural(list.length, "module") + "</span>" +
+            '<span class="chip">' + (cfg.totalPeriods == null ? "&mdash;" : plural(cfg.totalPeriods, "period")) + "</span>" +
+            '<span class="chip">' + esc(cfg.faculty || "&mdash;") + "</span>" +
+          "</div>" +
+        "</section>" +
+        '<section>' +
+          '<div class="exp-head section-title-row"><h2 class="exp-head__title">CHO (Course Handout)</h2></div>' +
+          (list.length
+            ? '<div class="exp-grid">' + list.map(function (m, i) {
+                return (
+                  '<article class="exp-card card--pad">' +
+                    '<div class="exp-card__top">' +
+                      '<span class="exp-card__num">' + esc(m.number || (i + 1)) + "</span>" +
+                      '<h3 class="exp-card__name">' + esc(m.title || "") + "</h3>" +
+                    "</div>" +
+                    '<p class="exp-card__tag">' + esc(m.periods || "") + "</p>" +
+                    '<p class="sec-sub">' + esc(m.topics || "") + "</p>" +
+                  "</article>"
+                );
+              }).join("") + "</div>"
+            : '<div class="card card--pad center stack">' +
+                '<h3 class="exp-card__name">Course handout pending</h3>' +
+                '<p class="sec-sub" style="margin-inline:auto">The Cloud Computing CHO has not been supplied yet. No module details are shown until the handout is provided.</p>' +
+              "</div>") +
+        "</section>" +
+      "</div>"
+    );
+  }
+
+  function renderPlaceholderPage(name) {
+    return (
+      '<div class="page stack">' +
+        crumb([{ label: "Home", href: "#/" }, { label: name }]) +
+        '<section class="landing-hero card card--pad center stack">' +
+          '<h1 class="sec-title">' + esc(name) + "</h1>" +
+          '<p class="sec-sub" style="margin-inline:auto">This page is not published yet.</p>' +
+          '<div class="center">' +
+            '<span class="chip chip--gold">Soon</span>' +
+            '<a class="btn btn--primary" href="#/" data-link>' + ICON.arrowLeft + " Back home</a>" +
+          "</div>" +
+        "</section>" +
       "</div>"
     );
   }
@@ -3051,8 +3143,26 @@
       case "home":
       case "":
         view.innerHTML = renderHome();
+        pageTitle = "Home — Student Record · Lokesh Narayana";
+        break;
+
+      case "ds":
+      case "dashboard":
+        view.innerHTML = renderDSHub();
         wireHome();
-        pageTitle = laboratory.name + " - Home";
+        pageTitle = "DS Lab — Data Science Lab";
+        break;
+
+      case "cc":
+        view.innerHTML = renderCCPage();
+        pageTitle = "CC — Student Record · Lokesh Narayana";
+        break;
+
+      case "hackathon":
+      case "skills":
+      case "career":
+        view.innerHTML = renderPlaceholderPage(route.name.charAt(0).toUpperCase() + route.name.slice(1));
+        pageTitle = route.name.charAt(0).toUpperCase() + route.name.slice(1) + " — Student Record · Lokesh Narayana";
         break;
 
       case "modules":
@@ -3074,9 +3184,8 @@
         break;
 
       case "projects":
-        view.innerHTML = renderProjectsPage();
-        wireProjectsPage();
-        pageTitle = "Projects - " + laboratory.name;
+        view.innerHTML = renderPlaceholderPage("Projects");
+        pageTitle = "Projects — Student Record · Lokesh Narayana";
         break;
 
       case "profile":
@@ -3093,8 +3202,8 @@
         pageTitle = "Experiment Catalogue - " + laboratory.name;
         break;
 
-      case "dashboard":
-        view.innerHTML = renderHome();
+      case "dashboard-legacy":
+        view.innerHTML = renderDSHub();
         wireHome();
         pageTitle = "Dashboard - " + laboratory.name;
         break;
@@ -3149,8 +3258,11 @@
         pageTitle = "Page not found - " + laboratory.name;
     }
 
-    document.title = pageTitle;
+    document.title = routeTitle(route, pageTitle);
+    setMetaDescription(route);
     paintNav();
+    paintRouteChrome(route);
+    updateBootWord(route);
     if (scrollY > 0) window.scrollTo({ top: 0, behavior: "auto" });
   }
 
@@ -3169,13 +3281,13 @@
   function paintNav() {
     const route = parseRoute();
     let active = "home";
-    if (route.name === "" || route.name === "home" || route.name === "dashboard") active = "home";
-    else if (route.name === "catalogue" || route.name === "experiments" || route.name === "experiment" || route.name === "overview" || route.name === "section") active = "experiments";
-    else if (route.name === "modules") active = "modules";
-    else if (route.name === "tools") active = "tools";
+    if (route.name === "" || route.name === "home") active = "home";
+    else if (route.name === "cc") active = "cc";
+    else if (isDSRoute(route)) active = "subjects";
+    else if (route.name === "hackathon") active = "hackathon";
     else if (route.name === "projects") active = "projects";
-    else if (route.name === "profile" || route.name === "student") active = "profile";
-    else if (route.name === "codelab") active = "experiments";
+    else if (route.name === "skills") active = "skills";
+    else if (route.name === "career") active = "career";
     $$(".sidebar__link, .topnav__link").forEach(function (link) {
       const nav = link.getAttribute("data-nav");
       const on = nav === active;
@@ -3188,6 +3300,98 @@
   /* ---------------------------------------------------------------------
      7. BRANDING
      --------------------------------------------------------------------- */
+  function isDSRoute(route) {
+    return ["ds", "dashboard", "experiment", "overview", "section", "experiments", "catalogue", "modules", "tools", "profile", "student", "codelab"].indexOf(route.name) !== -1;
+  }
+
+  function routeTitle(route, fallback) {
+    const name = route.name;
+    const perPage = {
+      "": "Home — Student Record · Lokesh Narayana",
+      home: "Home — Student Record · Lokesh Narayana",
+      cc: "CC — Student Record · Lokesh Narayana",
+      hackathon: "Hackathon — Student Record · Lokesh Narayana",
+      projects: "Projects — Student Record · Lokesh Narayana",
+      skills: "Skills — Student Record · Lokesh Narayana",
+      career: "Career — Student Record · Lokesh Narayana"
+    };
+    if (perPage[name]) return perPage[name];
+    if (name === "experiment" || name === "overview" || name === "section") {
+      const exp = findExperiment(route.id);
+      return exp ? "EXP-" + exp.id + " — DS Lab" : fallback;
+    }
+    if (name === "ds" || name === "dashboard") return "DS — DS Lab";
+    if (name === "modules") return "Modules — DS Lab";
+    if (name === "tools") return "Toolkit — DS Lab";
+    if (name === "experiments" || name === "catalogue") return "Experiments — DS Lab";
+    return fallback;
+  }
+
+  function setMetaDescription(route) {
+    const tag = document.querySelector('meta[name="description"]');
+    if (!tag) return;
+    const copy = isDSRoute(route)
+      ? "Data Science Lab experiments, modules, tools and records."
+      : "Lokesh Narayana — Student Record. Coursework, experiments and notes, organised by subject.";
+    tag.setAttribute("content", copy);
+  }
+
+  function updateBootWord(route) {
+    const word = $("#bootLoaderWord");
+    if (!word) return;
+    const map = {
+      "": "LOKESH", home: "LOKESH",
+      ds: "DS", dashboard: "DS",
+      cc: "CC",
+      hackathon: "HACKATHON", projects: "PROJECTS", skills: "SKILLS", career: "CAREER",
+      experiments: "EXPERIMENTS", catalogue: "EXPERIMENTS",
+      experiment: route.id ? "EXP-" + route.id : "EXPERIMENTS",
+      overview: route.id ? "EXP-" + route.id : "EXPERIMENTS",
+      section: route.id ? "EXP-" + route.id : "EXPERIMENTS",
+      modules: "MODULES", tools: "TOOLKIT"
+    };
+    word.textContent = map[route.name] || "LOKESH";
+  }
+
+  function paintRouteChrome(route) {
+    const docs = $("#footerDocs");
+    if (docs) {
+      const show = isDSRoute(route);
+      docs.hidden = !show;
+      if (show) {
+        const docLinks = (window.modules || []).map(function (m) {
+          return (m.pdfs || []).map(function (p) {
+            return '<a href="' + esc(p.file) + '" target="_blank" rel="noopener noreferrer">' + esc(p.title) + "</a>";
+          }).join("");
+        }).join("");
+        const recordLinks = [
+          { title: "Lab Record", file: "assets/img/EAadhaar_0639614960711320240522150549_121220269551.pdf" }
+        ].filter(function (d) { return String(d.file || "").indexOf("assets/modules/") === -1; })
+          .map(function (d) {
+            return '<a href="' + esc(d.file) + '" target="_blank" rel="noopener noreferrer">' + esc(d.title) + "</a>";
+          }).join("");
+        docs.innerHTML = '<h3>DS documents</h3>' + docLinks + recordLinks;
+      }
+    }
+    const subjectsBtn = $("#subjectsBtn");
+    const sidebarSubjectsBtn = $("#sidebarSubjectsBtn");
+    const dropdown = $("#subjectsDropdown");
+    const sublinks = $("#sidebarSubjectsLinks");
+    const on = route.name === "subjects" || isDSRoute(route);
+    if (subjectsBtn) {
+      subjectsBtn.classList.toggle("is-active", on);
+      subjectsBtn.setAttribute("aria-current", on ? "page" : "false");
+    }
+    if (sidebarSubjectsBtn) {
+      sidebarSubjectsBtn.classList.toggle("is-active", on);
+      sidebarSubjectsBtn.setAttribute("aria-current", on ? "page" : "false");
+    }
+    if (dropdown) dropdown.hidden = true;
+    if (subjectsBtn) subjectsBtn.setAttribute("aria-expanded", "false");
+    if (sublinks) sublinks.classList.remove("is-open");
+    if (sidebarSubjectsBtn) sidebarSubjectsBtn.setAttribute("aria-expanded", "false");
+  }
+
   function paintBranding() {
     $$("[data-bind]").forEach(function (node) {
       const path = node.getAttribute("data-bind").split(".");
@@ -3498,49 +3702,11 @@
   }
 
   function renderProfilePage() {
-    const completed = experiments.reduce(function (sum, exp) {
-      return sum + (Array.isArray(exp.sections) ? exp.sections.length : 0);
-    }, 0);
-    const total = experiments.reduce(function (sum, exp) {
-      return sum + (Array.isArray(exp.sections) ? exp.sections.length : 0);
-    }, 0);
-    const pct = total ? Math.round((completed / total) * 100) : 0;
     return (
-      '<div class="page profile-layout">' +
-        '<div class="profile-sidebar">' +
+      '<div class="page stack">' +
+        crumb([{ label: "Home", href: "#/" }, { label: "Profile" }]) +
+        '<section class="center" style="display:flex;justify-content:center">' +
           studentCardHtml({compact: false}) +
-          '<section class="card profile-progress">' +
-            '<div class="profile-panel-heading"><b>Lab Progress</b><span class="chip">' + pct + '%</span></div>' +
-            '<div class="profile-stats">' +
-              '<div><strong>' + experiments.length + '</strong><small>Total Experiments</small></div>' +
-              '<div><strong>' + completed + '</strong><small>Completed Sections</small></div>' +
-              '<div><strong>' + pct + '%</strong><small>Progress</small></div>' +
-            '</div>' +
-            '<div class="profile-progress-track"><span style="width:' + pct + '%"></span></div>' +
-            '<small class="muted">' + completed + ' / ' + total + ' experiment sections available</small>' +
-          '</section>' +
-          '<section class="card profile-skills">' +
-            '<h3>Technical Skills</h3>' +
-            '<div class="profile-tags"><span>Python</span><span>Data Science</span><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Pandas</span><span>NumPy</span><span>SQL</span></div>' +
-          '</section>' +
-          '<section class="card profile-links">' +
-            '<h3>Professional &amp; Project Links</h3>' +
-            '<a href="' + esc(social.githubUrl) + '" target="_blank" rel="noopener noreferrer">GitHub Profile <span>↗</span><small>github.com/lokesh0629</small></a>' +
-            '<a href="mailto:' + esc(social.email) + '">Email <span>↗</span><small>' + esc(social.email) + '</small></a>' +
-          '</section>' +
-        '</div>' +
-        '<section class="card resume-panel">' +
-          '<div class="resume-toolbar"><h2>▤ &nbsp; Resume</h2><button class="btn btn--sm btn--primary" type="button" onclick="window.print()">Download / Print</button></div>' +
-          '<article class="resume-paper">' +
-            '<h1>B. LOKESH NARAYANA</h1>' +
-            '<p class="resume-contact">Roll No: 24102A030010 &nbsp; | &nbsp; ' + esc(social.email) + '<br><a href="' + esc(social.githubUrl) + '" target="_blank" rel="noopener noreferrer">github.com/lokesh0629</a></p>' +
-            '<hr>' +
-            '<h3>CAREER OBJECTIVE</h3><p>Motivated Data Science student interested in building practical solutions through programming, data analysis, and web technologies. Eager to learn, contribute to projects, and develop strong technical skills.</p>' +
-            '<h3>EDUCATION</h3><ul><li>B.Tech – Data Science<br><span>Undergraduate student</span></li></ul>' +
-            '<h3>TECHNICAL INTERESTS</h3><ul><li>Python programming and data analysis</li><li>Data visualization and database fundamentals</li><li>Web development</li></ul>' +
-            '<h3>ACADEMIC WORK</h3><ul><li>Digital Data Science Laboratory – practical experiments, learning modules, and project work.</li></ul>' +
-            '<h3>ONLINE PROFILE</h3><p><b>GitHub:</b> <a href="' + esc(social.githubUrl) + '" target="_blank" rel="noopener noreferrer">github.com/lokesh0629</a><br><b>Email:</b> ' + esc(social.email) + '</p>' +
-          '</article>' +
         '</section>' +
       '</div>'
     );
@@ -3565,10 +3731,160 @@
     go("#/experiment/" + id);
   }
 
+  function setupChromeInteractions() {
+    const subjectsBtn = $("#subjectsBtn");
+    const dropdown = $("#subjectsDropdown");
+    const sidebarSubjectsBtn = $("#sidebarSubjectsBtn");
+    const sublinks = $("#sidebarSubjectsLinks");
+
+    function closeSubjects() {
+      if (dropdown) dropdown.hidden = true;
+      if (subjectsBtn) subjectsBtn.setAttribute("aria-expanded", "false");
+    }
+    function closeSidebarSubjects() {
+      if (sublinks) sublinks.classList.remove("is-open");
+      if (sidebarSubjectsBtn) sidebarSubjectsBtn.setAttribute("aria-expanded", "false");
+    }
+    if (subjectsBtn && dropdown) {
+      subjectsBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const open = dropdown.hidden;
+        dropdown.hidden = !open;
+        subjectsBtn.setAttribute("aria-expanded", String(open));
+        closeSidebarSubjects();
+      });
+    }
+    if (sidebarSubjectsBtn && sublinks) {
+      sidebarSubjectsBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const open = !sublinks.classList.contains("is-open");
+        sublinks.classList.toggle("is-open", open);
+        sidebarSubjectsBtn.setAttribute("aria-expanded", String(open));
+        closeSubjects();
+      });
+    }
+    document.addEventListener("click", function (e) {
+      if (dropdown && !e.target.closest("#subjectsMenu")) closeSubjects();
+      if (sublinks && !e.target.closest("#sidebarSubjects")) closeSidebarSubjects();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { closeSubjects(); closeSidebarSubjects(); closePalette(); }
+    });
+
+    const themeToggle = $("#themeToggle");
+    if (themeToggle) {
+      themeToggle.addEventListener("click", function () {
+        const root = document.documentElement;
+        root.setAttribute("data-theme", root.getAttribute("data-theme") === "light" ? "dark" : "light");
+      });
+    }
+
+    const palette = $("#palette");
+    const input = $("#paletteInput");
+    const results = $("#paletteResults");
+    if (!palette || !input || !results) return;
+
+    const PAGE_ENTRIES = [
+      { group: "Pages", label: "Home", hint: "Landing page", href: "#/" },
+      { group: "Pages", label: "CC", hint: "Cloud Computing", href: "#/cc" },
+      { group: "Pages", label: "Hackathon", hint: "Hackathon", href: "#/hackathon" },
+      { group: "Pages", label: "Projects", hint: "Projects", href: "#/projects" },
+      { group: "Pages", label: "Skills", hint: "Skills", href: "#/skills" },
+      { group: "Pages", label: "Career", hint: "Career", href: "#/career" },
+      { group: "Subjects", label: "CC — Cloud Computing", hint: "Subjects", href: "#/cc" },
+      { group: "Subjects", label: "DS — Data Science Lab", hint: "DS hub", href: "#/ds" },
+      { group: "DS Lab", label: "DS Overview", hint: "DS hub", href: "#/ds" },
+      { group: "DS Lab", label: "Experiments", hint: "DS Lab", href: "#/experiments" },
+      { group: "DS Lab", label: "Modules", hint: "DS Lab", href: "#/modules" },
+      { group: "DS Lab", label: "Tools", hint: "DS Lab", href: "#/tools" }
+    ];
+
+    let activeIndex = -1;
+    function paintPalette(query) {
+      const q = String(query || "").trim().toLowerCase();
+      const found = PAGE_ENTRIES.filter(function (entry) {
+        return !q || (entry.label + " " + entry.group + " " + entry.hint).toLowerCase().indexOf(q) !== -1;
+      });
+      if (!found.length) {
+        results.innerHTML = '<div class="ac__empty">No page matches &ldquo;' + esc(q) + "&rdquo;</div>";
+        return;
+      }
+      results.innerHTML = found.map(function (entry, i) {
+        return (
+          '<button class="ac__item" type="button" data-palette-href="' + esc(entry.href) + '" role="option" aria-selected="' + (i === activeIndex) + '">' +
+            '<span class="ac__num">' + esc(entry.group) + "</span>" +
+            '<span class="ac__name">' + highlightMatch(entry.label, q) + "</span>" +
+            '<span class="ac__meta">' + esc(entry.hint) + "</span>" +
+          "</button>"
+        );
+      }).join("");
+      $$("[data-palette-href]", results).forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          closePalette();
+          go(btn.getAttribute("data-palette-href"));
+        });
+      });
+    }
+    function movePalette(delta) {
+      const items = $$("[data-palette-href]", results);
+      if (!items.length) return;
+      activeIndex = (activeIndex + delta + items.length) % items.length;
+      items.forEach(function (btn, i) {
+        btn.classList.toggle("is-active", i === activeIndex);
+        btn.setAttribute("aria-selected", i === activeIndex);
+      });
+      items[activeIndex].scrollIntoView({ block: "nearest" });
+    }
+    function openPalette() {
+      palette.hidden = false;
+      document.body.classList.add("cm-open");
+      activeIndex = -1;
+      input.value = "";
+      paintPalette("");
+      input.focus();
+    }
+    window.__openPalette = openPalette;
+    $("#paletteOpen").addEventListener("click", openPalette);
+    palette.addEventListener("click", function (e) {
+      if (e.target.closest("[data-palette-close]")) closePalette();
+    });
+    input.addEventListener("input", function () { activeIndex = -1; paintPalette(input.value); });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown") { e.preventDefault(); movePalette(1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); movePalette(-1); }
+      else if (e.key === "Enter") {
+        const items = $$("[data-palette-href]", results);
+        if (items.length) { e.preventDefault(); go(items[Math.max(activeIndex, 0)].getAttribute("data-palette-href")); closePalette(); }
+      }
+    });
+    $("#paletteClear").addEventListener("click", function () {
+      input.value = ""; activeIndex = -1; paintPalette(""); input.focus();
+    });
+  }
+
+  function closePalette() {
+    const palette = $("#palette");
+    if (!palette || palette.hidden) return;
+    palette.hidden = true;
+    document.body.classList.remove("cm-open");
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === "k") {
+      e.preventDefault();
+      if (typeof window.__openPalette === "function") window.__openPalette();
+    }
+  });
+
   restoreStudentCard();
   loadContent();
   paintBranding();
   setupSidebarToggle();
+  setupChromeInteractions();
   render();
   syncTopbarHeight();
+  setTimeout(function () {
+    const loader = $("#bootLoader");
+    if (loader) loader.classList.add("is-hidden");
+  }, 600);
 })();

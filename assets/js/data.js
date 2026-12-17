@@ -28,9 +28,15 @@
 /* -------------------------------------------------------------------------
    1. LABORATORY BRANDING
    ------------------------------------------------------------------------- */
+var siteBrand = {
+  mark: "LOKESH",
+  name: "NARAYANA",
+  title: "Lokesh Narayana — Student Record"
+};
+
 var laboratory = {
-  name: "Digital Laboratory",
-  tagline: "Digital Laboratory",
+  name: "DS Lab",
+  tagline: "Data Science Lab",
   address: "SREE SAINATH NAGAR, A. RANGAMPETA, TIRUPATI - 517102"
 };
 
@@ -39,7 +45,7 @@ var labMeta = {
   academicYear: "2025 - 2026",
   department: "Department of Computer Science & Engineering",
   copyrightYear: "2026",
-  footerNote: "Laboratory records are for academic use."
+  footerNote: "Student record — coursework and experiments."
 };
 
 /* -------------------------------------------------------------------------
@@ -48,9 +54,9 @@ var labMeta = {
    ------------------------------------------------------------------------- */
 var student = {
   "photo": "assets/img/student-photo.jpg",
-  "name": "B. Lokesh Narayana",
-  "idNumber": "24102A030010",
-  "section": "Data Science",
+  "name": "Lokesh Narayana",
+  "idNumber": "24102A030004",
+  "section": "CSE-DS-1",
   "faculty": "S. Bosu Babu",
   "profession": "Professor"
 };
@@ -65,11 +71,11 @@ var student = {
      "https://www.linkedin.com/in/your-handle/"
    ------------------------------------------------------------------------- */
 var social = {
-  githubUrl: "https://github.com/lokesh0629",
-  githubLabel: "lokesh0629",
+  githubUrl: "",
+  githubLabel: "",
   linkedinUrl: "",                  // paste the full LinkedIn profile URL here
   linkedinLabel: "",
-  email: "lokeshnarayana856@gmail.com"                         // optional, e.g. "you@example.com"
+  email: ""                         // optional, e.g. "you@example.com"
 };
 
 /* -------------------------------------------------------------------------
@@ -87,6 +93,16 @@ var social = {
    Add, remove or rename PDFs freely - the buttons render however many you
    define. Sample files live in assets/modules/.
    ------------------------------------------------------------------------- */
+var cc = {
+  title: "Cloud Computing (CC)",
+  description: "Course handout for Cloud Computing.",
+  breadcrumb: ["Home", "Subjects", "CC"],
+  modules: [],
+  totalPeriods: null,
+  faculty: "",
+  status: "Course handout pending."
+};
+
 var modules = [
   {
     "id": 1,
@@ -801,18 +817,18 @@ var tools = [
    These are the student's own projects. Add, edit or remove entries freely.
    ------------------------------------------------------------------------- */
 var projects = [
-  // {
-  //   "title": "Console Sudoku Puzzle Generator & Player",
-  //   "tools": "Java, OOP, Backtracking",
-  //   "desc": "A console-based Sudoku game written in Java. A randomized backtracking algorithm fills a complete 9x9 grid that satisfies every Sudoku rule, and the chosen difficulty (Easy, Medium or Hard) decides how many starting clues are kept. The player enters a row, column and value to fill the empty cells; every move is validated against the row, column and 3x3 box constraints, wrong moves are counted, and the game announces a win the moment the board is completed.",
-  //   "github": "https://github.com/Kanishka1256/Sudoku-Puzzle"
-  // },
-  // {
-  //   "title": "Tango Binary Logic Puzzle",
-  //   "tools": "Java, OOP, Backtracking",
-  //   "desc": "A console implementation of the Tango binary logic puzzle in Java. A backtracking generator builds a valid 6x6 grid in which every row and column holds exactly three 0s and three 1s and no three identical symbols ever sit next to each other. Difficulty settings control how many cells are removed, and the player restores the grid move by move, with each entry checked against the balance and no-three-in-a-row rules before the win condition is confirmed.",
-  //   "github": "https://github.com/Kanishka1256/Tango-puzzle"
-  // }
+  {
+    "title": "Console Sudoku Puzzle Generator & Player",
+    "tools": "Java, OOP, Backtracking",
+    "desc": "A console-based Sudoku game written in Java. A randomized backtracking algorithm fills a complete 9x9 grid that satisfies every Sudoku rule, and the chosen difficulty (Easy, Medium or Hard) decides how many starting clues are kept. The player enters a row, column and value to fill the empty cells; every move is validated against the row, column and 3x3 box constraints, wrong moves are counted, and the game announces a win the moment the board is completed.",
+    "github": "https://github.com/Kanishka1256/Sudoku-Puzzle"
+  },
+  {
+    "title": "Tango Binary Logic Puzzle",
+    "tools": "Java, OOP, Backtracking",
+    "desc": "A console implementation of the Tango binary logic puzzle in Java. A backtracking generator builds a valid 6x6 grid in which every row and column holds exactly three 0s and three 1s and no three identical symbols ever sit next to each other. Difficulty settings control how many cells are removed, and the player restores the grid move by move, with each entry checked against the balance and no-three-in-a-row rules before the win condition is confirmed.",
+    "github": "https://github.com/Kanishka1256/Tango-puzzle"
+  }
 ];
 
 /* Make the arrays available to the app, both in the browser and in Node tests. */
